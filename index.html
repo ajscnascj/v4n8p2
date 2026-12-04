@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data: https: wss:; worker-src 'self' blob:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src https: wss:; object-src 'none'; base-uri 'none'">
+  <title>Orange.</title>
+  <link rel="stylesheet" href="s.css">
+  <script src="g.js" defer></script>
+</head>
+<body>
+  <section id="gate" class="gate">
+    <div class="gate-top">
+      <button type="button" id="theme-toggle" class="quiet">الداكن</button>
+    </div>
+    <form id="gate-form" class="gate-card">
+      <div class="brand-row">
+        <span class="brand-icon" aria-hidden="true">O</span>
+        <h1 dir="ltr">Orange.</h1>
+      </div>
+      <div id="pass-wrap">
+        <div class="pw-row">
+          <input id="gate-pass" type="password" autocomplete="current-password" placeholder="••••••" required autofocus>
+          <button type="button" id="toggle-pass" class="pw-eye">إظهار</button>
+        </div>
+        <div class="route-row five" role="group" aria-label="A 1-4" style="margin-top:12px">
+          <button type="button" class="rt-btn active" data-route="A">A</button>
+          <button type="button" class="rt-btn" data-route="1">1</button>
+          <button type="button" class="rt-btn" data-route="2">2</button>
+          <button type="button" class="rt-btn" data-route="3">3</button>
+          <button type="button" class="rt-btn" data-route="4">4</button>
+        </div>
+      </div>
+      <div id="otp-wrap" hidden>
+        <div class="pw-row">
+          <input id="gate-otp" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="one-time-code" placeholder="••••">
+          <button type="button" id="toggle-otp" class="pw-eye">إظهار</button>
+        </div>
+      </div>
+      <button id="gate-btn" type="submit" class="primary">دخول</button>
+      <p id="gate-msg" class="gate-msg" role="status"></p>
+    </form>
+  </section>
+
+  <div id="app" class="app" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
