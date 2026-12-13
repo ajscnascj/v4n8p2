@@ -8,10 +8,13 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data: https: wss:; worker-src 'self' blob:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src https: wss:; object-src 'none'; base-uri 'none'">
   <title>Orange.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="s.css">
   <script src="g.js" defer></script>
 </head>
-<body>
+<body class="studio">
   <section id="gate" class="gate">
     <div class="gate-top">
       <button type="button" id="theme-toggle" class="quiet">الداكن</button>
@@ -19,7 +22,10 @@
     <form id="gate-form" class="gate-card">
       <div class="brand-row">
         <span class="brand-icon" aria-hidden="true">O</span>
-        <h1 dir="ltr">Orange.</h1>
+        <div class="brand-titles">
+          <h1 dir="ltr">Orange.</h1>
+          <span class="brand-sub">بوابة الوصول المشفّر</span>
+        </div>
       </div>
       <div id="pass-wrap">
         <div class="pw-row">
@@ -43,6 +49,23 @@
       <button id="gate-btn" type="submit" class="primary">دخول</button>
       <p id="gate-msg" class="gate-msg" role="status"></p>
     </form>
+
+    <footer class="gate-foot" aria-label="تخصيص المظهر">
+      <button type="button" id="ui-mode-toggle" class="quiet st-mode-btn">الواجهة: ستوديو</button>
+      <span class="gate-sep" aria-hidden="true"></span>
+      <div class="st-palette" role="group" aria-label="لون الواجهة">
+        <button type="button" class="st-swatch" data-accent="#ea580c" style="--sw:#ea580c" title="برتقالي"></button>
+        <button type="button" class="st-swatch" data-accent="#0071e3" style="--sw:#0071e3" title="أزرق"></button>
+        <button type="button" class="st-swatch" data-accent="#5e5ce6" style="--sw:#5e5ce6" title="نيلي"></button>
+        <button type="button" class="st-swatch" data-accent="#087e75" style="--sw:#087e75" title="زمردي"></button>
+        <button type="button" class="st-swatch" data-accent="#1d1d1f" style="--sw:#1d1d1f" title="جرافيت"></button>
+        <button type="button" class="st-swatch" data-accent="#e11d48" style="--sw:#e11d48" title="عنابي"></button>
+        <label class="st-swatch st-swatch-custom" title="لون مخصص">
+          <input id="gate-accent-pick" type="color" value="#ea580c" aria-label="اختيار لون مخصص">
+          <span aria-hidden="true">+</span>
+        </label>
+      </div>
+    </footer>
   </section>
 
   <div id="app" class="app" hidden></div>

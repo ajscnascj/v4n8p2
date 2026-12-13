@@ -7,20 +7,99 @@
   const $ = (s) => document.querySelector(s);
   let selectedRoute = 'A';
   let step = 1;
-  let cachedState = null; // { pbkdf2KeyBytes, regKey, regKeyBits, pass, wakePromise }
+  let cachedState = null;
 
-  const savedTheme = (() => { try { return localStorage.getItem('o-theme'); } catch { return null; } })();
-  if (savedTheme === 'dark') document.body.classList.add('dark');
-  const syncThemeBtn = () => {
-    const b = $('#theme-toggle');
-    if (b) b.textContent = document.body.classList.contains('dark') ? 'الفاتح' : 'الداكن';
+  const ACCENT_DARK_MAP = {
+    '#ea580c': '#fb923c',
+    '#0071e3': '#2997ff',
+    '#5e5ce6': '#7d7aff',
+    '#087e75': '#14b8a6',
+    '#1d1d1f': '#e5e5ea',
+    '#e11d48': '#fb7185',
   };
-  syncThemeBtn();
-  $('#theme-toggle').onclick = () => {
-    const dark = document.body.classList.toggle('dark');
+
+  function getContrastInk(hex) {
+    const clean = String(hex || '').replace('#', '');
+    if (clean.length !== 6) return '#ffffff';
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return lum > 0.62 ? '#141312' : '#ffffff';
+  }
+
+  function applyStudioPrefs(opts = {}) {
+    let mode = opts.mode;
+    if (!mode) {
+      try { mode = localStorage.getItem('o-ui-mode') || 'studio'; } catch { mode = 'studio'; }
+    }
+    if (mode !== 'studio' && mode !== 'classic') mode = 'studio';
+    try { localStorage.setItem('o-ui-mode', mode); } catch {}
+    document.body.classList.toggle('studio', mode === 'studio');
+
+    let dark = opts.dark;
+    if (typeof dark !== 'boolean') {
+      try { dark = localStorage.getItem('o-theme') === 'dark'; } catch { dark = false; }
+    }
     try { localStorage.setItem('o-theme', dark ? 'dark' : 'light'); } catch {}
-    syncThemeBtn();
-  };
+    document.body.classList.toggle('dark', dark);
+
+    let accent = opts.accent;
+    if (!accent) {
+      try { accent = localStorage.getItem('o-accent') || '#ea580c'; } catch { accent = '#ea580c'; }
+    }
+    if (!/^#[0-9a-fA-F]{6}$/.test(accent)) accent = '#ea580c';
+    const low = accent.toLowerCase();
+    try { localStorage.setItem('o-accent', low); } catch {}
+
+    const resolvedAccent = dark ? (ACCENT_DARK_MAP[low] || low) : low;
+    const ink = getContrastInk(resolvedAccent);
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--st-accent', resolvedAccent);
+    rootStyle.setProperty('--st-accent-raw', low);
+    rootStyle.setProperty('--st-accent-ink', ink);
+    rootStyle.setProperty('--st-accent-soft', `color-mix(in srgb, ${resolvedAccent} ${dark ? '22%' : '13%'}, transparent)`);
+
+    const themeBtn = $('#theme-toggle');
+    if (themeBtn) themeBtn.textContent = dark ? 'الفاتح' : 'الداكن';
+    const modeBtn = $('#ui-mode-toggle');
+    if (modeBtn) modeBtn.textContent = mode === 'studio' ? 'الواجهة: ستوديو' : 'الواجهة: الكلاسيكية';
+
+    for (const sw of document.querySelectorAll('.st-swatch[data-accent]')) {
+      sw.classList.toggle('active', sw.dataset.accent?.toLowerCase() === low);
+    }
+    const pick = $('#gate-accent-pick');
+    if (pick && pick.value.toLowerCase() !== low) pick.value = low;
+
+    if (typeof window.__O_ON_PREFS__ === 'function') {
+      try { window.__O_ON_PREFS__({ mode, dark, accent: low, resolvedAccent, ink }); } catch {}
+    }
+    return { mode, dark, accent: low, resolvedAccent, ink };
+  }
+
+  window.__O_APPLY_PREFS__ = applyStudioPrefs;
+  applyStudioPrefs();
+
+  const themeToggleBtn = $('#theme-toggle');
+  if (themeToggleBtn) {
+    themeToggleBtn.onclick = () => {
+      applyStudioPrefs({ dark: !document.body.classList.contains('dark') });
+    };
+  }
+  const uiModeBtn = $('#ui-mode-toggle');
+  if (uiModeBtn) {
+    uiModeBtn.onclick = () => {
+      const next = document.body.classList.contains('studio') ? 'classic' : 'studio';
+      applyStudioPrefs({ mode: next });
+    };
+  }
+  for (const sw of document.querySelectorAll('.st-swatch[data-accent]')) {
+    sw.onclick = () => applyStudioPrefs({ accent: sw.dataset.accent });
+  }
+  const gatePick = $('#gate-accent-pick');
+  if (gatePick) {
+    gatePick.oninput = (e) => applyStudioPrefs({ accent: e.target.value });
+  }
 
   for (const b of document.querySelectorAll('.rt-btn')) {
     b.onclick = () => {
