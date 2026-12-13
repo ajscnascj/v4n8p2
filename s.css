@@ -683,68 +683,77 @@ body.studio .st-slider::-webkit-slider-thumb {
   position: fixed;
   bottom: 18px;
   left: 18px;
-  width: min(420px, 90vw);
-  height: 256px;
-  min-width: 240px;
-  min-height: 150px;
-  max-width: 92vw;
-  max-height: 82vh;
+  width: min(440px, 92vw);
+  height: 372px;
+  min-width: 280px;
+  min-height: 220px;
+  max-width: 94vw;
+  max-height: 86vh;
   resize: both;
   overflow: hidden;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: #09090b;
-  box-shadow: var(--shadow);
+  border-radius: 18px;
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  background: #121212;
+  color: #ffffff;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
   z-index: 72;
   display: flex;
   flex-direction: column;
 }
-body.studio .st-aux-win {
-  border-radius: 18px;
-  border: 0.5px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+.st-aux-win.aux-audio-only {
+  width: min(370px, 92vw);
+  height: auto;
+  min-height: 0;
+  resize: horizontal;
 }
-.st-aux-bar {
+.st-aux-win.aux-audio-only .st-aux-stage,
+.st-aux-win.aux-audio-only .st-aux-crop-only {
+  display: none !important;
+}
+.st-aux-top {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 3;
+  z-index: 4;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  padding: 6px 8px;
-  background: rgba(18, 18, 22, 0.78);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  color: #f5f5f7;
+  padding: 7px 9px;
+  background: linear-gradient(to bottom, rgba(18, 18, 18, 0.92), rgba(18, 18, 18, 0.55), transparent);
+  color: #ffffff;
   cursor: grab;
   opacity: 0.14;
   transition: opacity .2s ease;
 }
-.st-aux-win:hover .st-aux-bar,
-.st-aux-bar:focus-within {
-  opacity: 0.98;
+.st-aux-win.aux-audio-only .st-aux-top {
+  position: relative;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
+  opacity: 1;
 }
-.st-aux-bar:active { cursor: grabbing; }
-.st-aux-bar button,
-.st-aux-bar select {
+.st-aux-win:hover .st-aux-top,
+.st-aux-top:focus-within {
+  opacity: 1;
+}
+.st-aux-top:active { cursor: grabbing; }
+.st-aux-top button,
+.st-aux-top select {
   background: rgba(255, 255, 255, 0.12);
-  color: #f5f5f7;
+  color: #ffffff;
   border: none;
   border-radius: 7px;
-  padding: 3px 6px;
+  padding: 3px 7px;
   font-size: .7rem;
   font-weight: 600;
 }
-.st-aux-bar button:hover { background: rgba(255, 255, 255, 0.24); }
-.st-aux-bar button.active { background: var(--st-accent); color: var(--st-accent-ink); }
+.st-aux-top button:hover { background: rgba(255, 255, 255, 0.24); }
+.st-aux-top button.active { background: var(--st-accent); color: var(--st-accent-ink); }
 .st-aux-stage {
   flex: 1;
   min-height: 0;
   width: 100%;
-  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -756,6 +765,151 @@ body.studio .st-aux-win {
   object-fit: contain;
   display: block;
   cursor: pointer;
+}
+/* Spotify-Style Bottom Miniplayer Dock */
+.st-aux-dock {
+  background: linear-gradient(to top, #121212 72%, #181818 100%);
+  border-top: 0.5px solid rgba(255, 255, 255, 0.09);
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.st-aux-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.st-aux-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.st-eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.st-eq-bars i {
+  display: block;
+  width: 2.5px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--st-accent);
+  transition: height .15s ease;
+}
+.st-eq-bars.live i:nth-child(1) { animation: stEq 0.7s ease-in-out infinite alternate; }
+.st-eq-bars.live i:nth-child(2) { animation: stEq 0.5s ease-in-out 0.15s infinite alternate; }
+.st-eq-bars.live i:nth-child(3) { animation: stEq 0.65s ease-in-out 0.3s infinite alternate; }
+@keyframes stEq {
+  from { height: 4px; }
+  to { height: 14px; }
+}
+.st-aux-title {
+  font-size: .78rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.st-aux-mode-seg {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.10);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.st-aux-mode-seg button {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: .7rem;
+  font-weight: 700;
+}
+.st-aux-mode-seg button.active {
+  background: #ffffff;
+  color: #121212;
+}
+.st-aux-transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.st-aux-transport button {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.80);
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: .76rem;
+}
+.st-aux-transport button:hover { color: #ffffff; background: rgba(255, 255, 255, 0.10); }
+.st-aux-transport button.st-play-circle {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #121212;
+  display: inline-grid;
+  place-items: center;
+  font-size: .9rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.st-aux-transport button.st-play-circle:hover {
+  background: #ffffff;
+  color: #121212;
+  transform: scale(1.07);
+}
+.st-aux-vol {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.st-aux-vol .st-step-btn {
+  min-width: 22px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: .72rem;
+}
+.st-aux-vol .st-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(to left, var(--st-accent) var(--p, 100%), rgba(255, 255, 255, 0.18) var(--p, 100%));
+  border: none;
+  padding: 1px;
+  outline: none;
+}
+.st-aux-vol .st-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  cursor: pointer;
+}
+.st-aux-vol .st-range-val {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: .71rem;
+  min-width: 34px;
+  text-align: end;
 }
 
 /* 4x2 Control Center Tool Tiles */
