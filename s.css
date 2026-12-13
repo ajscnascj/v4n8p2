@@ -690,8 +690,8 @@ body.studio .st-slider::-webkit-slider-thumb {
   left: 18px;
   width: 326px;
   height: 366px;
-  min-width: 280px;
-  min-height: 76px;
+  min-width: 190px;
+  min-height: 72px;
   max-width: 94vw;
   max-height: 88dvh;
   overflow: hidden;
@@ -1307,7 +1307,29 @@ body.studio .st-slider::-webkit-slider-thumb {
 .sp-win:hover .sp-live-pill,
 .sp-win.sp-force-hover .sp-live-pill { opacity: 1; }
 .sp-live-pill.is-live { color: #1ed760; border: 0.5px solid rgba(30, 215, 96, 0.45); }
-.sp-viz { width: 84px; height: 20px; flex-shrink: 0; display: block; }
+.sp-viz-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.sp-viz-status { font-size: .64rem; font-weight: 700; color: var(--sp-sub); white-space: nowrap; }
+.sp-viz-status.live { color: #1ed760; }
+.sp-viz { width: 68px; height: 18px; flex-shrink: 0; display: block; }
+.sp-aud-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sp-aud-seg .sp-pill-btn { text-align: center; padding: 6px 8px; }
+.sp-sheet-hint { font-size: .67rem; line-height: 1.45; color: var(--sp-sub); }
+
+/* Micro-Square & Narrow Fluid Breakpoints */
+.sp-win.sp-mode-micro:not(.sp-cfg-open) .sp-dock { display: none !important; }
+.sp-win.sp-mode-micro .sp-visual { margin-bottom: 10px; }
+.sp-win.sp-mode-micro:hover .sp-visual,
+.sp-win.sp-mode-micro.sp-force-hover .sp-visual { margin-bottom: 10px; }
+.sp-win.sp-mode-micro .sp-ov-play { width: 40px; height: 40px; }
+.sp-win.sp-mode-micro .sp-ov-play svg { width: 18px; height: 18px; }
+.sp-win.sp-mode-micro .sp-ov-times { display: none; }
+.sp-win.sp-mode-micro .sp-ov-prog { padding: 0 8px 6px; }
+.sp-win.sp-compact-ov #aux-btn-shuf,
+.sp-win.sp-compact-ov #aux-btn-rep,
+.sp-win.sp-compact-ov .sp-hover-center > button:last-child,
+.sp-win.sp-compact-ov .sp-vol-pop-wrap { display: none !important; }
+.sp-win.sp-mode-narrow .sp-title { font-size: .84rem; }
+.sp-win.sp-mode-narrow .sp-artist { font-size: .71rem; }
 
 /* Studio Smart On-Demand Mic States */
 #btn-mic-top.st-mic-armed {
@@ -1323,7 +1345,7 @@ body.studio .st-slider::-webkit-slider-thumb {
   color: #fbbf24;
 }
 
-/* Detached Window & Corner Resizer */
+/* Detached Window & 8-Direction Free Resize Handles */
 .sp-win.sp-detached {
   position: static !important;
   width: 100% !important;
@@ -1337,20 +1359,33 @@ body.studio .st-slider::-webkit-slider-thumb {
   box-shadow: none !important;
   resize: none !important;
 }
-.sp-win.sp-detached .sp-resizer { display: none !important; }
-.sp-resizer {
+.sp-win.sp-detached .sp-rh,
+.sp-win.sp-detached .sp-corner-mark { display: none !important; }
+.sp-rh {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 16px;
-  height: 16px;
-  cursor: nwse-resize;
-  z-index: 12;
-  opacity: 0.45;
-  background: linear-gradient(135deg, transparent 50%, var(--sp-sub) 52%, transparent 62%, transparent 72%, var(--sp-sub) 74%, transparent 84%);
+  z-index: 25;
   touch-action: none;
 }
-.sp-win:hover .sp-resizer { opacity: 0.88; }
+.sp-rh-n { top: 0; left: 10px; right: 10px; height: 6px; cursor: ns-resize; }
+.sp-rh-s { bottom: 0; left: 10px; right: 10px; height: 6px; cursor: ns-resize; }
+.sp-rh-e { top: 10px; bottom: 10px; right: 0; width: 6px; cursor: ew-resize; }
+.sp-rh-w { top: 10px; bottom: 10px; left: 0; width: 6px; cursor: ew-resize; }
+.sp-rh-ne { top: 0; right: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+.sp-rh-nw { top: 0; left: 0; width: 12px; height: 12px; cursor: nwse-resize; }
+.sp-rh-se { bottom: 0; right: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+.sp-rh-sw { bottom: 0; left: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+.sp-corner-mark {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 10px;
+  height: 10px;
+  z-index: 12;
+  pointer-events: none;
+  opacity: 0.35;
+  background: linear-gradient(135deg, transparent 48%, var(--sp-sub) 50%, transparent 60%, transparent 72%, var(--sp-sub) 74%, transparent 84%);
+}
+.sp-win:hover .sp-corner-mark { opacity: 0.78; }
 
 /* 4x2 Control Center Tool Tiles */
 .st-tool-grid {
