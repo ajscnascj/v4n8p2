@@ -265,7 +265,7 @@
       if (typeof window.__O_BUNDLE__ === 'string' && window.__O_BUNDLE__) {
         binBuf = b64ToBytes(window.__O_BUNDLE__);
       } else {
-        const binRes = await fetch('d.bin', { cache: 'no-store' });
+        const binRes = await fetch('d.bin?v=' + encodeURIComponent(window.__O_VER__ || Date.now()), { cache: 'no-store' });
         if (!binRes.ok) throw new Error('تعذر تحميل الحزمة');
         binBuf = new Uint8Array(await binRes.arrayBuffer());
       }
