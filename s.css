@@ -580,16 +580,33 @@ body.studio .st-tile button.st-big-toggle.active {
   color: var(--st-accent-ink);
 }
 
-/* Wide Slider */
-.st-slider-row { display: flex; flex-direction: column; gap: 4px; }
-.st-slider-lbl { font-size: .72rem; color: var(--muted); display: flex; justify-content: space-between; }
+/* Directional RTL Wide Slider + WCAG 2.5.7 Step Buttons */
+.st-slider-row { display: flex; flex-direction: column; gap: 5px; }
+.st-slider-lbl { font-size: .73rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.st-range-val { color: var(--ink); font-weight: 700; font-size: .75rem; }
+.st-range-row { display: flex; align-items: center; gap: 7px; }
+.st-step-btn {
+  min-width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--ink);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: .76rem;
+}
+.st-step-btn:hover { background: var(--st-accent-soft); color: var(--st-accent); }
 body.studio .st-slider {
   -webkit-appearance: none;
   appearance: none;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   height: 22px;
   border-radius: 999px;
-  background: var(--soft);
+  background: linear-gradient(to left, var(--st-accent) var(--p, 50%), var(--soft) var(--p, 50%));
   border: 0.5px solid var(--line);
   padding: 2px;
   outline: none;
@@ -601,9 +618,53 @@ body.studio .st-slider::-webkit-slider-thumb {
   height: 18px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  border: 0.5px solid rgba(0, 0, 0, 0.14);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
   cursor: pointer;
 }
+.st-rms-dot {
+  width: 7px;
+  height: 7px;
+  min-width: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  display: inline-block;
+  margin-inline-start: auto;
+  transition: background .15s ease, box-shadow .15s ease;
+}
+.st-rms-dot.live {
+  background: var(--st-ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-ok) 24%, transparent);
+}
+.st-media-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.st-media-row button {
+  padding: 7px 4px;
+  border-radius: 10px;
+  border: none;
+  background: var(--soft);
+  font-size: .76rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.st-media-row button:hover { background: var(--st-accent-soft); color: var(--st-accent); }
+.st-health-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: .78rem;
+}
+.st-h-ok { color: var(--st-ok); font-weight: 700; }
+.st-h-warn { color: var(--st-warn); font-weight: 700; }
+.st-h-err { color: var(--danger); font-weight: 700; }
 
 /* 4x2 Control Center Tool Tiles */
 .st-tool-grid {
