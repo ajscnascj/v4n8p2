@@ -199,6 +199,16 @@
         ws: ep.r3.replace(/^http/, 'ws') + `/s/2?sid={SID}&t=${t}`,
       };
     }
+    if (ep.r5 && ep.rm) {
+      const rm = encodeURIComponent(ep.rm);
+      out[5] = {
+        c: `${ep.r5}/s/0?room=${rm}`,
+        a: `${ep.r5}/s/1?room=${rm}`,
+        res: `${ep.r5}/s/resume?room=${rm}`,
+        ws: ep.r5.replace(/^http/, 'ws') + `/s/2?room=${rm}&sid={SID}`,
+        stateful: true,
+      };
+    }
     return out;
   }
 
@@ -259,7 +269,7 @@
     $('#gate-otp').focus();
   }
 
-  async function launchPortal(ep, pbkdf2KeyBytes, pass, otp, routeMode) {
+  async function launchPortal(ep, pbkdf2KeyBytes, pass, otp, routeMode, regKey = null, regKeyBits = null) {
     if (!window.__ORANGE_BOOT__) {
       let binBuf;
       if (typeof window.__O_BUNDLE__ === 'string' && window.__O_BUNDLE__) {
@@ -286,6 +296,14 @@
       pbkdf2KeyBytes,
       password: pass || '',
       otp,
+      refreshRoutes: async () => {
+        if (!regKey || !regKeyBits) return null;
+        const regRes = await fetch(`${REG}/get?slot=${encodeURIComponent(SLOT)}`, { cache: 'no-store' });
+        if (!regRes.ok) throw new Error('reg');
+        const reg = await regRes.json();
+        const freshEp = await ensureAwake(reg, regKey, regKeyBits);
+        return buildRoutes(freshEp);
+      },
       onOtpFail: (msg) => {
         try { sessionStorage.removeItem('o-sess'); } catch {}
         showOtpStep(msg);
@@ -317,7 +335,7 @@
           ));
           const regKey = await crypto.subtle.importKey('raw', regKeyBits, 'AES-GCM', false, ['decrypt']);
           const ep = await ensureAwake(reg, regKey, regKeyBits);
-          await launchPortal(ep, keyBytes, '', saved.otp, saved.routeMode || selectedRoute);
+          await launchPortal(ep, keyBytes, '', saved.otp, saved.routeMode || selectedRoute, regKey, regKeyBits);
         })().catch(() => {
           try { sessionStorage.removeItem('o-sess'); } catch {}
         });
@@ -367,7 +385,7 @@
       }
       $('#gate-msg').textContent = 'جاري الربط…';
       const ep = await cachedState.wakePromise;
-      await launchPortal(ep, cachedState.pbkdf2KeyBytes, cachedState.pass, otp, selectedRoute);
+      await launchPortal(ep, cachedState.pbkdf2KeyBytes, cachedState.pass, otp, selectedRoute, cachedState.regKey, cachedState.regKeyBits);
     } catch (err) {
       $('#gate-msg').textContent = err.message || 'فشل الدخول';
     } finally {
