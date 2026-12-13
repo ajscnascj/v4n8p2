@@ -668,10 +668,11 @@ body.studio .st-slider::-webkit-slider-thumb {
 .st-h-warn { color: var(--st-warn); font-weight: 700; }
 .st-h-err { color: var(--danger); font-weight: 700; }
 
-/* 1:1 Spotify Miniplayer Clone (All 3 Shapes + Dark/Light + Hover Overlay) */
+/* Spotify Miniplayer v2 (4 Shapes + Live View + Web Audio FFT + Ambient Glow) */
 .sp-win {
   --sp-bg: #121212;
   --sp-surf: #181818;
+  --sp-glow: #1db954;
   --sp-pill: rgba(255, 255, 255, 0.11);
   --sp-pill-h: rgba(255, 255, 255, 0.22);
   --sp-ink: #ffffff;
@@ -684,7 +685,7 @@ body.studio .st-slider::-webkit-slider-thumb {
   --sp-track-bg: rgba(255, 255, 255, 0.24);
   --sp-track-fill: #ffffff;
   --sp-scrim-t: rgba(0, 0, 0, 0.78);
-  --sp-scrim-b: rgba(0, 0, 0, 0.88);
+  --sp-scrim-b: rgba(0, 0, 0, 0.90);
   --sp-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
   position: fixed;
   bottom: 18px;
@@ -692,13 +693,13 @@ body.studio .st-slider::-webkit-slider-thumb {
   overflow: hidden;
   border-radius: 16px;
   border: 0.5px solid var(--sp-line);
-  background: var(--sp-bg);
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--sp-glow) 22%, var(--sp-bg)), var(--sp-bg) 72%);
   color: var(--sp-ink);
   box-shadow: var(--sp-shadow);
   z-index: 72;
   display: flex;
   flex-direction: column;
-  transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+  transition: background .35s ease, color .2s ease, box-shadow .2s ease;
 }
 .sp-win.sp-light {
   --sp-bg: #ffffff;
@@ -715,24 +716,28 @@ body.studio .st-slider::-webkit-slider-thumb {
   --sp-track-bg: rgba(0, 0, 0, 0.15);
   --sp-track-fill: #121212;
   --sp-scrim-t: rgba(255, 255, 255, 0.88);
-  --sp-scrim-b: rgba(255, 255, 255, 0.94);
+  --sp-scrim-b: rgba(255, 255, 255, 0.95);
   --sp-shadow: 0 20px 54px rgba(0, 0, 0, 0.20);
 }
-/* Shape 1: Square Artwork (1:1 Cube) */
+/* Live vs Artwork View Toggle */
+.sp-win.sp-view-live .sp-art-wrap { display: none !important; }
+.sp-win.sp-view-live .sp-video-stage { display: flex !important; }
+.sp-win.sp-view-art .sp-video-stage { display: none !important; }
+.sp-win.sp-view-art .sp-art-wrap { display: block !important; }
+.sp-win.sp-shape-square.sp-view-live #aux-canvas { object-fit: cover; }
+
+/* Shape 1: Square (1:1 Cube - supports BOTH Live View & Artwork) */
 .sp-win.sp-shape-square {
-  width: 316px;
-  height: 316px;
-  min-width: 240px;
-  min-height: 240px;
+  width: 324px;
+  height: 344px;
+  min-width: 248px;
+  min-height: 248px;
   max-width: 92vw;
   max-height: 82dvh;
   resize: both;
 }
-.sp-win.sp-shape-square .sp-video-stage,
-.sp-win.sp-shape-square .sp-vid-only,
-.sp-win.sp-shape-square .sp-badge,
-.sp-win.sp-shape-square .sp-top > .sp-seg:nth-of-type(2),
-.sp-win.sp-shape-square .sp-bar-thumb { display: none !important; }
+.sp-win.sp-shape-square .sp-bar-thumb,
+.sp-win.sp-shape-square .sp-queue-list { display: none !important; }
 .sp-win.sp-shape-square .sp-visual { position: relative; flex: 1; min-height: 0; }
 .sp-win.sp-shape-square .sp-top {
   position: absolute;
@@ -744,7 +749,7 @@ body.studio .st-slider::-webkit-slider-thumb {
   overflow-x: auto;
   scrollbar-width: none;
   background: linear-gradient(to bottom, var(--sp-scrim-t) 0%, transparent 100%);
-  opacity: 0.18;
+  opacity: 0.22;
   transition: opacity .2s ease;
 }
 .sp-win.sp-shape-square .sp-top::-webkit-scrollbar { display: none; }
@@ -761,8 +766,8 @@ body.studio .st-slider::-webkit-slider-thumb {
   right: 0;
   z-index: 6;
   border-top: none;
-  background: linear-gradient(to top, var(--sp-scrim-b) 0%, color-mix(in srgb, var(--sp-scrim-b) 72%, transparent) 62%, transparent 100%);
-  opacity: 0.92;
+  background: linear-gradient(to top, var(--sp-scrim-b) 0%, color-mix(in srgb, var(--sp-scrim-b) 76%, transparent) 66%, transparent 100%);
+  opacity: 0.94;
   transition: opacity .2s ease;
 }
 .sp-win.sp-shape-square:hover .sp-top,
@@ -781,7 +786,7 @@ body.studio .st-slider::-webkit-slider-thumb {
 /* Shape 2: Compact Horizontal Bar & Auto-Bar on Short Resize */
 .sp-win.sp-shape-bar,
 .sp-win.sp-auto-bar {
-  width: min(468px, 94vw);
+  width: min(472px, 94vw);
   height: auto;
   min-width: 280px;
   min-height: 78px;
@@ -790,20 +795,17 @@ body.studio .st-slider::-webkit-slider-thumb {
 }
 .sp-win.sp-shape-bar .sp-visual,
 .sp-win.sp-shape-bar .sp-strip,
-.sp-win.sp-shape-bar .sp-vid-only,
-.sp-win.sp-shape-bar .sp-badge,
-.sp-win.sp-shape-bar .sp-top > .sp-seg:nth-of-type(2),
+.sp-win.sp-shape-bar .sp-queue-list,
 .sp-win.sp-shape-bar .sp-vol-row,
 .sp-win.sp-shape-bar #aux-btn-shuf,
 .sp-win.sp-shape-bar #aux-btn-rep,
-.sp-win.sp-shape-bar .sp-solo-pill,
 .sp-win.sp-shape-bar .sp-time,
 .sp-win.sp-auto-bar:not(.sp-shape-video) .sp-visual,
 .sp-win.sp-auto-bar .sp-strip,
+.sp-win.sp-auto-bar .sp-queue-list,
 .sp-win.sp-auto-bar .sp-vol-row,
 .sp-win.sp-auto-bar #aux-btn-shuf,
 .sp-win.sp-auto-bar #aux-btn-rep,
-.sp-win.sp-auto-bar .sp-solo-pill,
 .sp-win.sp-auto-bar .sp-time { display: none !important; }
 .sp-win.sp-auto-bar:not(.sp-shape-video) .sp-bar-thumb { display: grid !important; }
 .sp-win.sp-shape-bar .sp-top,
@@ -852,6 +854,149 @@ body.studio .st-slider::-webkit-slider-thumb {
   height: 3px;
 }
 
+/* Shape 3: Video Player (16:9 + Dock) */
+.sp-win.sp-shape-video {
+  width: min(480px, 94vw);
+  height: 396px;
+  min-width: 300px;
+  min-height: 256px;
+  max-width: 94vw;
+  max-height: 86dvh;
+  resize: both;
+}
+.sp-win.sp-shape-video .sp-bar-thumb,
+.sp-win.sp-shape-video .sp-queue-list { display: none !important; }
+.sp-win.sp-shape-video .sp-top {
+  position: relative;
+  background: var(--sp-surf);
+  border-bottom: 0.5px solid var(--sp-line);
+  opacity: 1;
+}
+
+/* Shape 4: Expanded Card (Live Hero + Dock + Live Source Queue) */
+.sp-win.sp-shape-card {
+  width: min(368px, 94vw);
+  height: min(536px, 86dvh);
+  min-width: 300px;
+  min-height: 360px;
+  max-width: 94vw;
+  max-height: 88dvh;
+  resize: both;
+}
+.sp-win.sp-shape-card .sp-bar-thumb { display: none !important; }
+.sp-win.sp-shape-card .sp-visual { flex: 0 0 186px; min-height: 140px; }
+.sp-win.sp-shape-card .sp-dock { flex: 1; min-height: 0; overflow-y: auto; }
+.sp-win.sp-shape-card .sp-top {
+  position: relative;
+  background: var(--sp-surf);
+  border-bottom: 0.5px solid var(--sp-line);
+  opacity: 1;
+}
+.sp-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 0.5px solid var(--sp-line);
+  max-height: 132px;
+  overflow-y: auto;
+}
+.sp-q-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: none;
+  background: var(--sp-pill);
+  color: var(--sp-ink);
+  font-size: .71rem;
+  text-align: start;
+  cursor: pointer;
+}
+.sp-q-item:hover { background: var(--sp-pill-h); }
+.sp-q-item.active { background: color-mix(in srgb, var(--sp-green) 24%, var(--sp-surf)); border: 0.5px solid var(--sp-green); }
+.sp-q-dot { color: var(--sp-green); font-weight: 800; flex-shrink: 0; }
+.sp-q-txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.sp-q-src { font-size: .64rem; color: var(--sp-sub); flex-shrink: 0; }
+
+/* Settings Drawer, Live Telemetry Pill & FFT Spectrum */
+.sp-cfg-drawer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  background: var(--sp-surf);
+  border-bottom: 0.5px solid var(--sp-line);
+  z-index: 5;
+}
+.sp-cfg-drawer[hidden] { display: none !important; }
+.sp-cfg-drawer button,
+.sp-cfg-drawer select {
+  background: var(--sp-pill);
+  color: var(--sp-ink);
+  border: none;
+  border-radius: 7px;
+  padding: 3px 7px;
+  font-size: .69rem;
+  font-weight: 600;
+}
+.sp-cfg-drawer button.active { background: var(--sp-green); color: #000000; }
+.sp-view-pill.active { background: var(--sp-green) !important; color: #000000 !important; }
+.sp-live-pill {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  z-index: 4;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #e5e5e5;
+  font-size: .65rem;
+  font-weight: 700;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+}
+.sp-live-pill.is-live { color: #1ed760; border: 0.5px solid rgba(30, 215, 96, 0.45); }
+.sp-count-pill {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  z-index: 4;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--sp-green);
+  color: #000000;
+  font-size: .64rem;
+  font-weight: 800;
+  pointer-events: none;
+}
+.sp-viz {
+  width: 78px;
+  height: 22px;
+  flex-shrink: 0;
+  display: block;
+}
+#aux-bar-live-canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+#aux-bar-live-canvas[hidden], #aux-bar-art-slot[hidden] { display: none !important; }
+
+/* Studio Smart On-Demand Mic States */
+#btn-mic-top.st-mic-armed {
+  border-color: color-mix(in srgb, #10b981 45%, var(--line));
+}
+#btn-mic-top.st-mic-armed .st-vu {
+  background: #10b981;
+  opacity: 0.55;
+}
+#btn-mic-top.st-mic-demand-warn {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: #f59e0b;
+  color: #fbbf24;
+}
+
 /* Detached Window & Corner Resizer */
 .sp-win.sp-detached {
   position: static !important;
@@ -883,7 +1028,7 @@ body.studio .st-slider::-webkit-slider-thumb {
 
 /* Shape 3: Video Player (16:9 + Dock) */
 .sp-win.sp-shape-video {
-  width: min(468px, 94vw);
+  width: min(480px, 94vw);
   height: 396px;
   min-width: 300px;
   min-height: 256px;
@@ -891,8 +1036,8 @@ body.studio .st-slider::-webkit-slider-thumb {
   max-height: 86dvh;
   resize: both;
 }
-.sp-win.sp-shape-video .sp-art-wrap,
-.sp-win.sp-shape-video .sp-bar-thumb { display: none !important; }
+.sp-win.sp-shape-video .sp-bar-thumb,
+.sp-win.sp-shape-video .sp-queue-list { display: none !important; }
 .sp-win.sp-shape-video .sp-top {
   position: relative;
   background: var(--sp-surf);
