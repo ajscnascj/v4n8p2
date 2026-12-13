@@ -754,15 +754,70 @@ body.studio #screen {
 #screen.panning { cursor: grab !important; }
 #screen.panning:active { cursor: grabbing !important; }
 
-/* Zen Clean Screen-Only Mode */
-body.zen-mode .toolbar,
-body.zen-mode .sub-bar,
+/* Zen Clean Screen-Only Mode (True Auto-Hide Top Bar) */
+body.zen-mode .toolbar:not(.zen-peek),
+body.zen-mode .sub-bar:not(#more-bar),
 body.zen-mode .mobile-bar,
 body.zen-mode .ax-banner {
   display: none !important;
 }
+body.zen-mode .toolbar.zen-peek {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 75;
+  display: flex !important;
+  box-shadow: var(--shadow);
+  animation: stSlideDown .18s ease-out;
+}
+body.zen-mode.studio .toolbar.zen-peek {
+  display: grid !important;
+}
+@keyframes stSlideDown {
+  from { transform: translateY(-100%); opacity: 0.4; }
+  to { transform: translateY(0); opacity: 1; }
+}
 body.zen-mode .stage { padding: 0; background: #000000; }
 body.zen-mode #screen { border-radius: 0; box-shadow: none; }
+
+.st-zen-sensor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  z-index: 74;
+  background: transparent;
+}
+.st-zen-corner {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 76;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  border: 0.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  display: grid;
+  place-items: center;
+  opacity: 0.20;
+  transition: opacity .2s ease, transform .15s ease;
+}
+.st-zen-corner:hover,
+.st-zen-corner:focus-visible {
+  opacity: 0.96;
+  transform: scale(1.06);
+}
+body.zen-mode:has(.toolbar.zen-peek) .st-zen-corner {
+  opacity: 0;
+  pointer-events: none;
+}
 
 .st-zen-dock {
   position: fixed;
