@@ -1387,6 +1387,8 @@ body.studio .st-slider::-webkit-slider-thumb {
 }
 .sp-win:hover .sp-corner-mark { opacity: 0.78; }
 
+#screen.stage-fill { object-fit: cover !important; }
+
 /* 4x2 Control Center Tool Tiles */
 .st-tool-grid {
   display: grid;
