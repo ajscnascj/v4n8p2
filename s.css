@@ -1674,6 +1674,55 @@ body.mob-fs .mob-spec-keys {
   .mob-drawer { max-height: 88dvh; width: 220px; }
 }
 
+/* Monochrome White/Black/Grayscale Default Theme */
+body.grayscale {
+  --bg: #f5f5f5;
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --soft: #e5e5e5;
+  --ink: #111111;
+  --muted: #555555;
+  --line: #bdbdbd;
+  --accent: #111111;
+  --accent-ink: #ffffff;
+  --accent-soft: #e1e1e1;
+  --st-accent: #111111;
+  --st-accent-raw: #111111;
+  --st-accent-ink: #ffffff;
+  --st-accent-soft: rgba(0, 0, 0, .12);
+  --st-ok: #333333;
+  --st-warn: #444444;
+  --danger: #111111;
+  --danger-soft: #e8e8e8;
+  --shadow: 0 12px 36px rgba(0, 0, 0, .14);
+  color-scheme: light;
+}
+body.grayscale.dark {
+  --bg: #111111;
+  --surface: #1d1d1d;
+  --surface-solid: #1d1d1d;
+  --soft: #292929;
+  --ink: #f4f4f4;
+  --muted: #b7b7b7;
+  --line: #4a4a4a;
+  --accent: #f4f4f4;
+  --accent-ink: #111111;
+  --accent-soft: #333333;
+  --st-accent: #f4f4f4;
+  --st-accent-ink: #111111;
+  --st-accent-soft: rgba(255, 255, 255, .16);
+  --danger: #f4f4f4;
+  --danger-soft: #333333;
+  --shadow: 0 12px 36px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+body.grayscale .st-palette,
+body.grayscale .st-swatch-custom { opacity: .38; filter: grayscale(1); }
+body.grayscale .mob-orb { background: #18181b; border-color: rgba(255, 255, 255, .90); box-shadow: 0 6px 20px rgba(0, 0, 0, .42); }
+body.grayscale .stage:fullscreen,
+body.grayscale .stage:-webkit-full-screen,
+body.grayscale.zen-mode .stage { background: var(--bg) !important; }
+
 /* 4x2 Control Center Tool Tiles */
 .st-tool-grid {
   display: grid;

@@ -44,6 +44,13 @@
     try { localStorage.setItem('o-theme', dark ? 'dark' : 'light'); } catch {}
     document.body.classList.toggle('dark', dark);
 
+    let grayscale = opts.grayscale;
+    if (typeof grayscale !== 'boolean') {
+      try { grayscale = localStorage.getItem('o-grayscale') !== '0'; } catch { grayscale = true; }
+    }
+    try { localStorage.setItem('o-grayscale', grayscale ? '1' : '0'); } catch {}
+    document.body.classList.toggle('grayscale', grayscale);
+
     let accent = opts.accent;
     if (!accent) {
       try { accent = localStorage.getItem('o-accent') || '#ea580c'; } catch { accent = '#ea580c'; }
@@ -52,16 +59,23 @@
     const low = accent.toLowerCase();
     try { localStorage.setItem('o-accent', low); } catch {}
 
-    const resolvedAccent = dark ? (ACCENT_DARK_MAP[low] || low) : low;
-    const ink = getContrastInk(resolvedAccent);
+    const resolvedAccent = grayscale ? (dark ? '#f4f4f4' : '#111111') : (dark ? (ACCENT_DARK_MAP[low] || low) : low);
+    const ink = grayscale ? (dark ? '#111111' : '#ffffff') : getContrastInk(resolvedAccent);
     const rootStyle = document.documentElement.style;
     rootStyle.setProperty('--st-accent', resolvedAccent);
-    rootStyle.setProperty('--st-accent-raw', low);
+    rootStyle.setProperty('--st-accent-raw', grayscale ? '#111111' : low);
     rootStyle.setProperty('--st-accent-ink', ink);
     rootStyle.setProperty('--st-accent-soft', `color-mix(in srgb, ${resolvedAccent} ${dark ? '22%' : '13%'}, transparent)`);
+    const metaTheme = $('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', grayscale ? (dark ? '#111111' : '#f5f5f5') : (dark ? '#141312' : '#ececef'));
 
     const themeBtn = $('#theme-toggle');
     if (themeBtn) themeBtn.textContent = dark ? 'الفاتح' : 'الداكن';
+    const grayBtn = $('#gray-toggle');
+    if (grayBtn) {
+      grayBtn.textContent = grayscale ? 'إظهار الألوان' : 'درجات الرمادي';
+      grayBtn.setAttribute('aria-pressed', String(grayscale));
+    }
     const modeBtn = $('#ui-mode-toggle');
     if (modeBtn) modeBtn.textContent = mode === 'studio' ? 'الواجهة: ستوديو' : 'الواجهة: الكلاسيكية';
 
@@ -72,9 +86,9 @@
     if (pick && pick.value.toLowerCase() !== low) pick.value = low;
 
     if (typeof window.__O_ON_PREFS__ === 'function') {
-      try { window.__O_ON_PREFS__({ mode, dark, accent: low, resolvedAccent, ink }); } catch {}
+      try { window.__O_ON_PREFS__({ mode, dark, grayscale, accent: low, resolvedAccent, ink }); } catch {}
     }
-    return { mode, dark, accent: low, resolvedAccent, ink };
+    return { mode, dark, grayscale, accent: low, resolvedAccent, ink };
   }
 
   window.__O_APPLY_PREFS__ = applyStudioPrefs;
@@ -84,6 +98,12 @@
   if (themeToggleBtn) {
     themeToggleBtn.onclick = () => {
       applyStudioPrefs({ dark: !document.body.classList.contains('dark') });
+    };
+  }
+  const grayToggleBtn = $('#gray-toggle');
+  if (grayToggleBtn) {
+    grayToggleBtn.onclick = () => {
+      applyStudioPrefs({ grayscale: !document.body.classList.contains('grayscale') });
     };
   }
   const uiModeBtn = $('#ui-mode-toggle');
