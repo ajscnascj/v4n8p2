@@ -33,9 +33,10 @@
     if (!mode) {
       try { mode = localStorage.getItem('o-ui-mode') || 'studio'; } catch { mode = 'studio'; }
     }
-    if (mode !== 'studio' && mode !== 'classic') mode = 'studio';
+    if (mode !== 'next' && mode !== 'studio' && mode !== 'classic') mode = 'studio';
     try { localStorage.setItem('o-ui-mode', mode); } catch {}
     document.body.classList.toggle('studio', mode === 'studio');
+    document.body.classList.toggle('orange-next', mode === 'next');
 
     let dark = opts.dark;
     if (typeof dark !== 'boolean') {
@@ -77,7 +78,7 @@
       grayBtn.setAttribute('aria-pressed', String(grayscale));
     }
     const modeBtn = $('#ui-mode-toggle');
-    if (modeBtn) modeBtn.textContent = mode === 'studio' ? 'الواجهة: ستوديو' : 'الواجهة: الكلاسيكية';
+    if (modeBtn) modeBtn.textContent = mode === 'next' ? 'الواجهة: Orange Next' : (mode === 'studio' ? 'الواجهة: ستوديو' : 'الواجهة: الكلاسيكية');
 
     for (const sw of document.querySelectorAll('.st-swatch[data-accent]')) {
       sw.classList.toggle('active', sw.dataset.accent?.toLowerCase() === low);
@@ -109,7 +110,9 @@
   const uiModeBtn = $('#ui-mode-toggle');
   if (uiModeBtn) {
     uiModeBtn.onclick = () => {
-      const next = document.body.classList.contains('studio') ? 'classic' : 'studio';
+      const cur = document.body.classList.contains('orange-next') ? 'next' : (document.body.classList.contains('studio') ? 'studio' : 'classic');
+      const order = ['next', 'studio', 'classic'];
+      const next = order[(order.indexOf(cur) + 1) % order.length];
       applyStudioPrefs({ mode: next });
     };
   }
