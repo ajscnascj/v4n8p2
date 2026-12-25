@@ -35,8 +35,12 @@
     }
     if (mode !== 'next' && mode !== 'studio' && mode !== 'classic') mode = 'studio';
     try { localStorage.setItem('o-ui-mode', mode); } catch {}
-    document.body.classList.toggle('studio', mode === 'studio');
-    document.body.classList.toggle('orange-next', mode === 'next');
+    if (!window.__O_LITE__) {
+      document.body.classList.toggle('studio', mode === 'studio');
+      document.body.classList.toggle('orange-next', mode === 'next');
+    } else {
+      document.body.classList.remove('studio', 'orange-next');
+    }
 
     let dark = opts.dark;
     if (typeof dark !== 'boolean') {
