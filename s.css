@@ -1388,7 +1388,8 @@ body.studio .st-slider::-webkit-slider-thumb {
 
 /* Touch Immersive Fullscreen, Edge Orb, Slide-Out Drawer, Special Keys & Trackpad Cursor */
 body.mob-fs .toolbar,
-body.mob-fs .mobile-bar { display: none !important; }
+body.mob-fs .mobile-bar,
+body.mob-fs .st-metrics-footer { display: none !important; }
 body.mob-fs .stage {
   height: 100dvh !important;
   max-height: 100dvh !important;
@@ -1777,7 +1778,7 @@ body.studio .st-qp-grid .rp.active {
 }
 body.studio .stage {
   background: var(--bg);
-  padding: 10px 14px 14px;
+  padding: 8px 12px 20px;
 }
 .stage:fullscreen,
 .stage:-webkit-full-screen {
@@ -1808,8 +1809,10 @@ body.studio .stage {
   contain: layout style;
 }
 body.studio #screen {
-  border-radius: 14px;
-  box-shadow: var(--shadow), 0 0 0 0.5px var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 .stage.zoomed #screen {
   width: auto;
@@ -2470,23 +2473,25 @@ body.dark .cq-pill {
 .cq-slider-lbl input[type="range"] { width: 100%; }
 
 body.studio .st-metrics-footer {
-  flex: 0 0 auto;
+  position: fixed;
+  right: 12px;
+  bottom: 2px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
-  height: 22px;
-  padding: 0 10px;
-  background: var(--bg);
-  border-top: 1px solid var(--line);
+  height: 16px;
+  padding: 0;
+  background: transparent;
+  border: none;
   direction: ltr;
   user-select: none;
-  z-index: 5;
+  z-index: 20;
 }
 body.studio .st-metrics-footer .st-tel-pill {
-  font-size: 11px;
+  font-size: 10.5px;
   line-height: 1;
-  padding: 2px 6px;
+  padding: 1px 4px;
   border: none;
   background: transparent;
   color: var(--muted);
@@ -2498,7 +2503,7 @@ body.studio .st-metrics-footer .st-tel-pill:hover {
   border: none;
 }
 body.studio .st-ft-batt {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
