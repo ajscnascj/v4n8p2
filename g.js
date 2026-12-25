@@ -247,11 +247,25 @@
     const wakeKey = await sha256Bytes(regKeyBits);
     const ts = Date.now();
     const sig = await hmacHex(wakeKey, `${SLOT}:${ts}`);
-    await fetch(`${REG}/wake`, {
+    const wakePromise = fetch(`${REG}/wake`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ slot: SLOT, ts, sig }),
-    });
+    }).catch(() => {});
+
+    // Fast-path: if primary stateful relay is already live, connect immediately!
+    if (ep.r5 && ep.rm && (selectedRoute === 'A' || selectedRoute === '5')) {
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 1600);
+        const fastRes = await fetch(`${ep.r5}/s/0?room=${encodeURIComponent(ep.rm)}`, { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(t);
+        if (fastRes.ok) {
+          return ep;
+        }
+      } catch {}
+    }
+    await wakePromise;
 
     for (let i = 0; i < 14; i++) {
       await new Promise((r) => setTimeout(r, 1500));
