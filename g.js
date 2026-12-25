@@ -29,18 +29,10 @@
   }
 
   function applyStudioPrefs(opts = {}) {
-    let mode = opts.mode;
-    if (!mode) {
-      try { mode = localStorage.getItem('o-ui-mode') || 'studio'; } catch { mode = 'studio'; }
-    }
-    if (mode !== 'next' && mode !== 'studio' && mode !== 'classic') mode = 'studio';
+    const mode = 'studio';
     try { localStorage.setItem('o-ui-mode', mode); } catch {}
-    if (!window.__O_LITE__) {
-      document.body.classList.toggle('studio', mode === 'studio');
-      document.body.classList.toggle('orange-next', mode === 'next');
-    } else {
-      document.body.classList.remove('studio', 'orange-next');
-    }
+    document.body.classList.toggle('studio', !window.__O_LITE__);
+    document.body.classList.remove('orange-next');
 
     let dark = opts.dark;
     if (typeof dark !== 'boolean') {
@@ -81,8 +73,6 @@
       grayBtn.textContent = grayscale ? 'إظهار الألوان' : 'درجات الرمادي';
       grayBtn.setAttribute('aria-pressed', String(grayscale));
     }
-    const modeBtn = $('#ui-mode-toggle');
-    if (modeBtn) modeBtn.textContent = mode === 'next' ? 'الواجهة: Orange Next' : (mode === 'studio' ? 'الواجهة: ستوديو' : 'الواجهة: الكلاسيكية');
 
     for (const sw of document.querySelectorAll('.st-swatch[data-accent]')) {
       sw.classList.toggle('active', sw.dataset.accent?.toLowerCase() === low);
@@ -109,15 +99,6 @@
   if (grayToggleBtn) {
     grayToggleBtn.onclick = () => {
       applyStudioPrefs({ grayscale: !document.body.classList.contains('grayscale') });
-    };
-  }
-  const uiModeBtn = $('#ui-mode-toggle');
-  if (uiModeBtn) {
-    uiModeBtn.onclick = () => {
-      const cur = document.body.classList.contains('orange-next') ? 'next' : (document.body.classList.contains('studio') ? 'studio' : 'classic');
-      const order = ['next', 'studio', 'classic'];
-      const next = order[(order.indexOf(cur) + 1) % order.length];
-      applyStudioPrefs({ mode: next });
     };
   }
   for (const sw of document.querySelectorAll('.st-swatch[data-accent]')) {
@@ -239,6 +220,27 @@
     return out;
   }
 
+  async function fetchWithTimeout(url, opts = {}, timeoutMs = 4500, readMode = 'json') {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { ...opts, signal: ctrl.signal });
+      if (readMode === 'json') {
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+        return { res, ok: res.ok, status: res.status, data };
+      }
+      if (readMode === 'arrayBuffer') {
+        const buf = await res.arrayBuffer();
+        return { res, ok: res.ok, status: res.status, buf };
+      }
+      return { res, ok: res.ok, status: res.status };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function ensureAwake(reg, regKey, regKeyBits) {
     const pt0 = await decryptGcm(regKey, b64ToBytes(reg.payload));
     let ep = JSON.parse(new TextDecoder().decode(pt0));
@@ -247,20 +249,17 @@
     const wakeKey = await sha256Bytes(regKeyBits);
     const ts = Date.now();
     const sig = await hmacHex(wakeKey, `${SLOT}:${ts}`);
-    const wakePromise = fetch(`${REG}/wake`, {
+    const wakePromise = fetchWithTimeout(`${REG}/wake`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ slot: SLOT, ts, sig }),
-    }).catch(() => {});
+    }, 4500, 'json').catch(() => {});
 
     // Fast-path: if primary stateful relay is already live, connect immediately!
     if (ep.r5 && ep.rm && (selectedRoute === 'A' || selectedRoute === '5')) {
       try {
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 1600);
-        const fastRes = await fetch(`${ep.r5}/s/0?room=${encodeURIComponent(ep.rm)}`, { cache: 'no-store', signal: ctrl.signal });
-        clearTimeout(t);
-        if (fastRes.ok) {
+        const fast = await fetchWithTimeout(`${ep.r5}/s/0?room=${encodeURIComponent(ep.rm)}`, { cache: 'no-store' }, 1600, 'json');
+        if (fast.ok && fast.data) {
           return ep;
         }
       } catch {}
@@ -269,9 +268,14 @@
 
     for (let i = 0; i < 14; i++) {
       await new Promise((r) => setTimeout(r, 1500));
-      const pollRes = await fetch(`${REG}/get?slot=${encodeURIComponent(SLOT)}`, { cache: 'no-store' });
-      if (!pollRes.ok) continue;
-      const cur = await pollRes.json();
+      let poll;
+      try {
+        poll = await fetchWithTimeout(`${REG}/get?slot=${encodeURIComponent(SLOT)}`, { cache: 'no-store' }, 4500, 'json');
+      } catch {
+        continue;
+      }
+      if (!poll.ok || !poll.data) continue;
+      const cur = poll.data;
       if (cur.awake) {
         const pt = await decryptGcm(regKey, b64ToBytes(cur.payload));
         ep = JSON.parse(new TextDecoder().decode(pt));
@@ -279,15 +283,14 @@
         if (ep.p && i >= 2) {
           for (let j = 0; j < 2; j++) {
             await new Promise((r) => setTimeout(r, 1000));
-            const r2 = await fetch(`${REG}/get?slot=${encodeURIComponent(SLOT)}`, { cache: 'no-store' });
-            if (r2.ok) {
-              const c2 = await r2.json();
-              if (c2.awake) {
-                const pt2 = await decryptGcm(regKey, b64ToBytes(c2.payload));
+            try {
+              const r2 = await fetchWithTimeout(`${REG}/get?slot=${encodeURIComponent(SLOT)}`, { cache: 'no-store' }, 4000, 'json');
+              if (r2.ok && r2.data && r2.data.awake) {
+                const pt2 = await decryptGcm(regKey, b64ToBytes(r2.data.payload));
                 const ep2 = JSON.parse(new TextDecoder().decode(pt2));
                 if (ep2.b) return ep2;
               }
-            }
+            } catch {}
           }
           return ep;
         }
@@ -316,9 +319,9 @@
       if (typeof window.__O_BUNDLE__ === 'string' && window.__O_BUNDLE__) {
         binBuf = b64ToBytes(window.__O_BUNDLE__);
       } else {
-        const binRes = await fetch('d.bin?v=' + encodeURIComponent(window.__O_VER__ || Date.now()), { cache: 'no-store' });
-        if (!binRes.ok) throw new Error('تعذر تحميل الحزمة');
-        binBuf = new Uint8Array(await binRes.arrayBuffer());
+        const binFetch = await fetchWithTimeout('d.bin?v=' + encodeURIComponent(window.__O_VER__ || Date.now()), { cache: 'no-store' }, 12000, 'arrayBuffer');
+        if (!binFetch.ok || !binFetch.buf) throw new Error('تعذر تحميل الحزمة');
+        binBuf = new Uint8Array(binFetch.buf);
       }
       const uiKey = await crypto.subtle.importKey('raw', hexToBytes(ep.uiKey), 'AES-GCM', false, ['decrypt']);
       const codeBytes = await decryptGcm(uiKey, binBuf);
@@ -339,9 +342,9 @@
       otp,
       refreshRoutes: async () => {
         if (!regKey || !regKeyBits) return null;
-        const regRes = await fetch(`${REG}/get?slot=${encodeURIComponent(SLOT)}`, { cache: 'no-store' });
-        if (!regRes.ok) throw new Error('reg');
-        const reg = await regRes.json();
+        const regFetch = await fetchWithTimeout(`${REG}/get?slot=${encodeURIComponent(SLOT)}`, { cache: 'no-store' }, 4500, 'json');
+        if (!regFetch.ok || !regFetch.data) throw new Error('reg');
+        const reg = regFetch.data;
         const freshEp = await ensureAwake(reg, regKey, regKeyBits);
         return buildRoutes(freshEp);
       },
@@ -365,9 +368,9 @@
       if (saved?.kB64 && saved?.otp && Date.now() - (saved.ts || 0) < 25 * 60 * 1000) {
         (async () => {
           const keyBytes = b64ToBytes(saved.kB64);
-          const regRes = await fetch(`${REG}/get?slot=${encodeURIComponent(SLOT)}`, { cache: 'no-store' });
-          if (!regRes.ok) throw new Error('reg');
-          const reg = await regRes.json();
+          const regFetch = await fetchWithTimeout(`${REG}/get?slot=${encodeURIComponent(SLOT)}`, { cache: 'no-store' }, 4500, 'json');
+          if (!regFetch.ok || !regFetch.data) throw new Error('reg');
+          const reg = regFetch.data;
           const km = await crypto.subtle.importKey('raw', keyBytes, 'HKDF', false, ['deriveBits']);
           const regKeyBits = new Uint8Array(await crypto.subtle.deriveBits(
             { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode('reg-v1') },
@@ -394,9 +397,9 @@
         if (!pass) return;
         $('#gate-msg').textContent = 'جاري التحقق…';
 
-        const regRes = await fetch(`${REG}/get?slot=${encodeURIComponent(SLOT)}`, { cache: 'no-store' });
-        if (!regRes.ok) throw new Error('غير متاح حاليًا');
-        const reg = await regRes.json();
+        const regFetch = await fetchWithTimeout(`${REG}/get?slot=${encodeURIComponent(SLOT)}`, { cache: 'no-store' }, 4500, 'json');
+        if (!regFetch.ok || !regFetch.data) throw new Error('غير متاح حاليًا');
+        const reg = regFetch.data;
 
         const pbkdf2KeyBytes = await derivePbkdf2(pass, reg.salt);
         const km = await crypto.subtle.importKey('raw', pbkdf2KeyBytes, 'HKDF', false, ['deriveBits']);
