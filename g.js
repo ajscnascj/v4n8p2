@@ -9,6 +9,22 @@
   let step = 1;
   let cachedState = null;
 
+  const DEFAULT_ACCENT = '#1d1d1f';
+  // Old releases stored their default tuple even without a user choice. Migrate
+  // that exact tuple once; any visibly customized tuple remains untouched.
+  try {
+    if (!localStorage.getItem('o-style-defaults-v2')) {
+      const legacyDefault = localStorage.getItem('o-theme') === 'light' &&
+        localStorage.getItem('o-grayscale') === '1' && localStorage.getItem('o-accent') === '#ea580c';
+      if (legacyDefault) {
+        localStorage.setItem('o-theme','dark');
+        localStorage.setItem('o-grayscale','0');
+        localStorage.setItem('o-accent',DEFAULT_ACCENT);
+      }
+      localStorage.setItem('o-style-defaults-v2','1');
+    }
+  } catch { /* No persistent storage: apply fresh defaults below. */ }
+
   const ACCENT_DARK_MAP = {
     '#ea580c': '#fb923c',
     '#0071e3': '#2997ff',
@@ -36,23 +52,23 @@
 
     let dark = opts.dark;
     if (typeof dark !== 'boolean') {
-      try { dark = localStorage.getItem('o-theme') === 'dark'; } catch { dark = false; }
+      try { dark = localStorage.getItem('o-theme') !== 'light'; } catch { dark = true; }
     }
     try { localStorage.setItem('o-theme', dark ? 'dark' : 'light'); } catch {}
     document.body.classList.toggle('dark', dark);
 
     let grayscale = opts.grayscale;
     if (typeof grayscale !== 'boolean') {
-      try { grayscale = localStorage.getItem('o-grayscale') !== '0'; } catch { grayscale = true; }
+      try { grayscale = localStorage.getItem('o-grayscale') === '1'; } catch { grayscale = false; }
     }
     try { localStorage.setItem('o-grayscale', grayscale ? '1' : '0'); } catch {}
     document.body.classList.toggle('grayscale', grayscale);
 
     let accent = opts.accent;
     if (!accent) {
-      try { accent = localStorage.getItem('o-accent') || '#ea580c'; } catch { accent = '#ea580c'; }
+      try { accent = localStorage.getItem('o-accent') || DEFAULT_ACCENT; } catch { accent = DEFAULT_ACCENT; }
     }
-    if (!/^#[0-9a-fA-F]{6}$/.test(accent)) accent = '#ea580c';
+    if (!/^#[0-9a-fA-F]{6}$/.test(accent)) accent = DEFAULT_ACCENT;
     const low = accent.toLowerCase();
     try { localStorage.setItem('o-accent', low); } catch {}
 
